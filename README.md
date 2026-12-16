@@ -3,7 +3,8 @@
 Georeference an IFC file in your browser. Place the model on a map or
 enter your survey points, and download a georeferenced IFC file.
 
-**Your IFC file is never uploaded.** Parsing, georeferencing, and writing
+**Your IFC file is never uploaded** unless you choose to publish it (see
+[geoBIM.app edition](#geobimapp-edition)). Parsing, georeferencing, and writing
 all happen in your browser, and no account is required. (The app does reach
 the network for basemaps, address search, and datum-shift grids.)
 
@@ -71,6 +72,22 @@ The workflow:
   reuse a georeference without manually entry.
 - **Demo model.** The MiniBIM model is available so you can try the workflow without a
   file of your own.
+
+## geoBIM.app edition
+
+This fork runs at [georef.geobim.app](https://georef.geobim.app). Next to the
+download it has **Publish to geoBIM.app / Cesium ion** (`src/geobim/`), like the
+geoBIM.app plugins for Rhino and Revit:
+
+- **geoBIM.app:** uploads the georeferenced IFC with a plugin token (`gbp_…`,
+  created on geoBIM.app); the same model can be replaced under the same link.
+- **Cesium ion:** OAuth sign-in (PKCE, token kept for the tab only), then an
+  upload as a BIM/CAD source that ion tiles by its `IfcMapConversion`. Set
+  `VITE_CESIUM_ION_OAUTH_CLIENT_ID` at build time to the ion OAuth app whose
+  redirect URI is `https://<host>/oauth/ion/callback.html`.
+
+The upload uses the same write path and save guards as the download. Nothing
+is sent until the user presses Publish.
 
 ## Standards
 

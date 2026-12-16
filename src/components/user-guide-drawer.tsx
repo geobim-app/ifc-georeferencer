@@ -45,7 +45,8 @@ function GuideContent() {
     <div className="space-y-5">
       <p className="text-xs text-slate-500">
         Load an IFC, pick a target CRS, anchor the model on the map, download a
-        georeferenced copy. Your file never leaves your browser.
+        georeferenced copy. Your file never leaves your browser unless you
+        publish it to geoBIM.app or Cesium ion.
       </p>
 
       <Section title="1. Load a file">

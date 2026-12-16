@@ -1,0 +1,102 @@
+#!/bin/bash
+# georef.geobim.app: Checkout /var/www/georef-geobim aktualisieren und bauen.
+# Läuft als root, aufgerufen über sudo aus georef-geobim-deploy-ssh (Forced Command).
+#
+#   status    nur lesen: Commit, Branch, lokale Änderungen, Alter von dist
+#   deploy    beim ersten Mal git clone, sonst git fetch + merge --ff-only;
+#             npm ci, Typprüfung, Build nach dist.next, dann dist tauschen
+#             (alter Stand bleibt als dist.prev liegen)
+#   rollback  dist und dist.prev zurücktauschen
+set -euo pipefail
+
+REPO=/var/www/georef-geobim
+REMOTE=https://github.com/geobim-app/ifc-georeferencer.git
+BRANCH=main
+# Kein npm auf dem Server: npm über corepack, auf eine Version festgelegt, die
+# Node 22.22 unterstützt (npm 12 verlangt ^22.22.2).
+NPM="corepack npm@10.9.2"
+LOCK=/run/lock/georef-geobim-deploy.lock
+
+export HOME=/root
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
+action="${1:-status}"
+case "$action" in status|deploy|rollback) ;; *) echo "Erlaubt: status | deploy | rollback" >&2; exit 2 ;; esac
+
+if [ "$action" = status ]; then
+  if [ ! -d "$REPO/.git" ]; then
+    echo "Checkout fehlt ($REPO) — der erste deploy klont $REMOTE"
+    exit 0
+  fi
+  cd "$REPO"
+  echo "Branch:    $(git branch --show-current)"
+  echo "Commit:    $(git log -1 --format='%h %ci %s')"
+  echo "origin:    $(git log -1 --format='%h %ci' "origin/$BRANCH" 2>/dev/null || echo '?') (Stand des letzten fetch)"
+  echo "dist:      $(stat -c '%y' dist/index.html 2>/dev/null | cut -c1-19 || echo 'fehlt')"
+  echo "dist.prev: $(stat -c '%y' dist.prev/index.html 2>/dev/null | cut -c1-19 || echo 'keins')"
+  built="$(cat dist/.build-commit 2>/dev/null || true)"
+  head="$(git rev-parse HEAD)"
+  if [ -z "$built" ]; then
+    echo "Build:     keiner"
+  elif [ "$built" = "$head" ]; then
+    echo "Build:     ${built:0:9} (= HEAD)"
+  else
+    echo "Build:     ${built:0:9}  ACHTUNG: Rollback aktiv bzw. Build ≠ HEAD ${head:0:9}"
+  fi
+  echo "Änderungen im Checkout:"
+  git status --short | head -20
+  exit 0
+fi
+
+exec 9>"$LOCK"
+flock -n 9 || { echo "Es läuft schon ein Deploy — Abbruch" >&2; exit 1; }
+
+if [ "$action" = rollback ]; then
+  cd "$REPO"
+  [ -d dist.prev ] || { echo "Kein dist.prev vorhanden — nichts zurückzurollen" >&2; exit 1; }
+  mv dist dist.swap && mv dist.prev dist && mv dist.swap dist.prev
+  echo "Zurückgerollt. Aktiv: $(stat -c '%y' dist/index.html | cut -c1-19)"
+  exit 0
+fi
+
+# --- deploy ---
+if [ ! -d "$REPO/.git" ]; then
+  echo "Erster Deploy: klone $REMOTE ($BRANCH) nach $REPO"
+  git clone --quiet --branch "$BRANCH" "$REMOTE" "$REPO"
+  old="(neu)"
+  cd "$REPO"
+else
+  cd "$REPO"
+  if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "Lokale Änderungen in $REPO — Abbruch" >&2
+    git status --short >&2
+    exit 1
+  fi
+  old="$(git rev-parse --short HEAD)"
+  git fetch --quiet origin "$BRANCH"
+  git checkout -q "$BRANCH"
+  git merge --ff-only "origin/$BRANCH"
+fi
+new="$(git rev-parse HEAD)"
+
+$NPM ci --no-audit --no-fund
+node scripts/build-crs-manifest.mjs
+./node_modules/.bin/tsc -b
+
+rm -rf dist.next
+./node_modules/.bin/vite build --outDir dist.next --emptyOutDir
+echo "$new" > dist.next/.build-commit
+# Alte Chunks behalten, damit offene Tabs beim Nachladen nicht auf 404 laufen ...
+if [ -d dist/assets ]; then
+  cp -an dist/assets/. dist.next/assets/ 2>/dev/null || true
+fi
+# ... aber nicht ewig: cp -a behält das Datum, übernommene Chunks älter als 14 Tage fallen weg
+find dist.next/assets -type f -mtime +14 -delete
+
+# Tauschen: dist ist nur für Millisekunden weg, nicht während des ganzen Builds
+rm -rf dist.prev
+if [ -d dist ]; then mv dist dist.prev; fi
+mv dist.next dist
+
+echo "Deployed: $(git log -1 --format='%h %s')  (vorher $old)"

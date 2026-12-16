@@ -1,0 +1,10 @@
+#!/bin/bash
+# Forced Command für den Deploy-Schlüssel von georef.geobim.app (authorized_keys des Users "deploy").
+# Lässt nur status | deploy | rollback durch und ruft dafür per sudo das Root-Skript.
+set -euo pipefail
+case "${SSH_ORIGINAL_COMMAND:-status}" in
+  status)   exec sudo -n /usr/local/bin/georef-geobim-deploy status ;;
+  deploy)   exec sudo -n /usr/local/bin/georef-geobim-deploy deploy ;;
+  rollback) exec sudo -n /usr/local/bin/georef-geobim-deploy rollback ;;
+  *) echo "Erlaubt: status | deploy | rollback" >&2; exit 2 ;;
+esac

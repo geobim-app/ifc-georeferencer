@@ -32,6 +32,8 @@ interface SaveCardProps {
    */
   predictedWriteEntity?: PredictedWriteEntity | null;
   onWrite: () => void;
+  /** Rendered below the download button (georef.geobim.app: publish). */
+  secondaryAction?: ReactNode;
 }
 
 /**
@@ -46,6 +48,7 @@ export function SaveCard({
   warning,
   predictedWriteEntity,
   onWrite,
+  secondaryAction,
 }: SaveCardProps) {
   let blockedMessage: ReactNode | null = null;
 
@@ -109,6 +112,7 @@ export function SaveCard({
           </>
         )}
       </Button>
+      {secondaryAction}
     </div>
   );
 }

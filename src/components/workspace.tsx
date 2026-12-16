@@ -54,6 +54,7 @@ import { useExtractedSpaces } from "./workspace/use-extracted-spaces";
 import { useIfcWrite } from "./workspace/use-ifc-write";
 import { useTargetCrs } from "./workspace/use-target-crs";
 import { writeMapConversionToWorker } from "./workspace/write-map-conversion";
+import { PublishButton } from "../geobim/publish-button";
 
 export interface WorkspaceProps {
   filename: string;
@@ -262,7 +263,7 @@ export function Workspace({
   // the anchor drops the points and the chart disappears.
   const lastFitPoints = anchorSurveyPoints(anchor);
 
-  const { busy, write } = useIfcWrite({
+  const { busy, write, build } = useIfcWrite({
     filename,
     parameters: effectiveParameters,
     activeCrs,
@@ -497,6 +498,26 @@ export function Workspace({
               effectiveParameters,
             )}
             onWrite={write}
+            secondaryAction={
+              <PublishButton
+                filename={filename}
+                locationSummary={
+                  effectiveParameters && activeCrs
+                    ? formatLocationSummary(
+                        activeCrs.code,
+                        verticalDatum,
+                        effectiveParameters,
+                      )
+                    : null
+                }
+                isDisabled={
+                  busy ||
+                  effectiveParameters === null ||
+                  saveBlockedReason !== null
+                }
+                build={build}
+              />
+            }
           />
         }
       >
@@ -630,6 +651,22 @@ export function Workspace({
       />
     </>
   );
+}
+
+/** One line for the publish dialog: where the model will lie. */
+function formatLocationSummary(
+  epsg: number,
+  verticalDatum: string | null,
+  params: HelmertParams,
+): string {
+  const rotation = (params.rotation * 180) / Math.PI;
+  return [
+    `EPSG:${epsg}${verticalDatum ? ` + ${verticalDatum}` : ""}`,
+    `E ${params.easting.toFixed(3)}`,
+    `N ${params.northing.toFixed(3)}`,
+    `H ${params.height.toFixed(3)}`,
+    `rotation ${rotation.toFixed(4)}°`,
+  ].join(" · ");
 }
 
 /**
