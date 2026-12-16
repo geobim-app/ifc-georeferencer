@@ -32,5 +32,5 @@ ein, macht den ersten Deploy, legt den Vhost an und holt das Zertifikat.
 Stehen in `.env` im Repo (nichts davon ist geheim): `VITE_SITE_URL` und
 `VITE_CESIUM_ION_OAUTH_CLIENT_ID` (ion-OAuth-App 2564 „georef.geobim.app“).
 
-Die GitHub-Pages-Action aus Upstream (`.github/workflows/deploy.yml`) ist im
-Fork abgeschaltet.
+Die GitHub-Pages-Action aus Upstream (`.github/workflows/deploy.yml`) läuft im
+Fork nicht (Actions sind für den Fork nicht eingeschaltet). Nicht einschalten.
