@@ -12,9 +12,9 @@ set -euo pipefail
 REPO=/var/www/georef-geobim
 REMOTE=https://github.com/geobim-app/ifc-georeferencer.git
 BRANCH=main
-# Kein npm auf dem Server: npm über corepack, auf eine Version festgelegt, die
-# Node 22.22 unterstützt (npm 12 verlangt ^22.22.2).
-NPM="corepack npm@10.9.2"
+# Kein npm auf dem Server: npm über corepack, festgelegt auf die Version, mit der
+# package-lock.json entsteht (npm 10 liest es anders; npm 12 verlangt Node ^22.22.2).
+NPM="corepack npm@11.6.2"
 LOCK=/run/lock/georef-geobim-deploy.lock
 
 export HOME=/root
