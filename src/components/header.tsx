@@ -5,8 +5,9 @@ import {
 } from "@radix-ui/react-icons";
 import { FileTrigger, ToggleButton } from "react-aria-components";
 import { Button } from "./input/button";
+import { GeoBimBrand } from "../geobim/brand";
 
-const REPO_URL = "https://github.com/bedrock-engineer/ifc-gref";
+const REPO_URL = "https://github.com/geobim-app/ifc-georeferencer";
 const style = { gridArea: "header" };
 
 interface HeaderProps {
@@ -27,45 +28,51 @@ export function Header({
       style={style}
       className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 py-3"
     >
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">
-          IFC Georeferencer
-        </h1>
+      <div className="flex min-w-0 items-center gap-4">
+        <GeoBimBrand />
 
-        {filename ? (
-          <p className="text-xs text-slate-500">File: {filename}</p>
-        ) : (
-          <p className="text-[11px] text-slate-400">
-            By{" "}
-            <a
-              href="https://bedrock.engineer"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-sm outline-none hover:text-slate-600 underline focus-visible:ring-2 gap-0.5 focus-visible:ring-slate-500"
-            >
-              <img
-                src="/bedrock.png"
-                alt="Bedrock.engineer logo"
-                className="h-2.5 w-2.5 mr-0.5 inline-block"
-              />
-              Bedrock.engineer
-            </a>
-            {" for "}
-            <a
-              href="https://www.buildingsmart.nl"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="rounded-sm outline-none hover:text-slate-600 underline focus-visible:ring-2 gap-0.5 focus-visible:ring-slate-500"
-            >
-              <img
-                src="/buildingsmart.png"
-                alt="buildingSMART NL logo"
-                className="h-2.5 w-2.5 mr-0.5 inline-block"
-              />
-              buildingSMART NL
-            </a>
-          </p>
-        )}
+        <span aria-hidden className="h-8 w-px shrink-0 bg-slate-200" />
+
+        <div className="min-w-0">
+          <h1 className="geobim-product text-lg font-medium text-slate-900">
+            IFC Georeferencer
+          </h1>
+
+          {filename ? (
+            <p className="text-xs text-slate-500">File: {filename}</p>
+          ) : (
+            <p className="text-[11px] text-slate-400">
+              Based on the IFC Georeferencer by{" "}
+              <a
+                href="https://bedrock.engineer"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="rounded-sm outline-none hover:text-slate-600 underline focus-visible:ring-2 gap-0.5 focus-visible:ring-slate-500"
+              >
+                <img
+                  src="/bedrock.png"
+                  alt="Bedrock.engineer logo"
+                  className="h-2.5 w-2.5 mr-0.5 inline-block"
+                />
+                Bedrock.engineer
+              </a>
+              {" for "}
+              <a
+                href="https://www.buildingsmart.nl"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="rounded-sm outline-none hover:text-slate-600 underline focus-visible:ring-2 gap-0.5 focus-visible:ring-slate-500"
+              >
+                <img
+                  src="/buildingsmart.png"
+                  alt="buildingSMART NL logo"
+                  className="h-2.5 w-2.5 mr-0.5 inline-block"
+                />
+                buildingSMART NL
+              </a>
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center gap-1">

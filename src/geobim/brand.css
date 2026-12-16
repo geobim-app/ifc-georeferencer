@@ -1,0 +1,14 @@
+/* Space Grotesk (SIL OFL 1.1, public/fonts/OFL-space-grotesk.txt), the
+   display face of geobim.app, here only for the brand and product name. */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-var.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+.geobim-brand,
+.geobim-product {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
