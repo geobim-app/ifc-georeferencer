@@ -30,10 +30,16 @@ export function useIfcWrite({
 }: UseIfcWriteOptions) {
   const [busy, startWriteTransition] = useTransition();
 
-  function write() {
+  /**
+   * Write IfcMapConversion into the open model and serialize it. Shared by
+   * the download and the geoBIM.app / Cesium ion publish (src/geobim), so
+   * an upload passes the same save guards as a download. Resolves with
+   * null (after reporting) when saving is not allowed.
+   */
+  async function build(): Promise<Blob | null> {
     if (!parameters || !activeCrs) {
       onError("Set a target CRS and anchor before saving.");
-      return;
+      return null;
     }
 
     // Defense-in-depth save guard. The CRS card disables the Save button
@@ -45,7 +51,7 @@ export function useIfcWrite({
       onError(
         `Cannot save: precision grid for EPSG:${activeCrs.code} failed to load (${activeCrs.accuracy.reason.kind}). Retry from the CRS card.`,
       );
-      return;
+      return null;
     }
 
     // Missing VerticalDatum on a horizontal-only projected CRS is an
@@ -53,23 +59,30 @@ export function useIfcWrite({
     // warning and lets the user proceed deliberately. The worker handles
     // null/empty verticalDatum (`georef/ifc4.ts:405`).
 
+    const ifc = getIfc();
+
+    await writeMapConversionToWorker({
+      ifc,
+      parameters,
+      activeCrs,
+      verticalDatum,
+    });
+
+    return ifc.save();
+  }
+
+  function write() {
     startWriteTransition(async () => {
       try {
-        const ifc = getIfc();
-
-        await writeMapConversionToWorker({
-          ifc,
-          parameters,
-          activeCrs,
-          verticalDatum,
-        });
-
-        const blob = await ifc.save();
+        const blob = await build();
+        if (!blob) {
+          return;
+        }
 
         triggerDownload(blob, `ifc-georeferencer-${filename}`);
 
         emitLog({
-          message: `Saved georeferenced model (${formatBytes(blob.size)}, EPSG:${activeCrs.code})`,
+          message: `Saved georeferenced model (${formatBytes(blob.size)}, EPSG:${activeCrs?.code ?? "?"})`,
         });
       } catch (error) {
         const errorMessage =
@@ -79,5 +92,5 @@ export function useIfcWrite({
     });
   }
 
-  return { busy, write };
+  return { busy, write, build };
 }

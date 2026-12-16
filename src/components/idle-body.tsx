@@ -41,7 +41,7 @@ export function IdleBody({ stage, onFile, onError }: IdleBodyProps) {
 
         <p className="text-center text-sm text-slate-500">
           Browser-based georeferencing for IFC files. Nothing leaves your
-          browser.
+          browser unless you publish it to geoBIM.app or Cesium ion.
         </p>
       </div>
     </div>
